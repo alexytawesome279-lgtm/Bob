@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RecycloPoints</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #e8f5e9;
+    text-align: center;
+    padding: 20px;
+  }
+  h1 { color: #2e7d32; }
+  .card {
+    background: white;
+    padding: 15px;
+    margin: 10px auto;
+    max-width: 500px;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+  button {
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    border-radius: 5px;
+    background: #4caf50;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  button:hover { background: #388e3c; }
+  input {
+    padding: 8px;
+    font-size: 16px;
+  }
+  ul { text-align: left; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<h1>🌱 RecycloPoints</h1>
+
+<!-- LOGIN -->
+<div class="card" id="loginCard">
+  <h2>Login</h2>
+  <input type="text" id="usernameInput" placeholder="Enter your name">
+  <br><br>
+  <button onclick="login()">Start</button>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" class="hidden">
+
+  <div class="card">
+    <h2>Welcome, <span id="usernameDisplay"></span> 👋</h2>
+    <p>Your Points: <strong id="points">0</strong></p>
+  </div>
+
+  <!-- RECYCLE -->
+  <div class="card">
+    <h2>Recycle an Item</h2>
+    <button onclick="addItem('Plastic Bottle', 10)">Plastic Bottle (+10)</button>
+    <button onclick="addItem('Paper', 5)">Paper (+5)</button>
+    <button onclick="addItem('Can', 8)">Can (+8)</button>
+    <button onclick="addItem('Glass', 12)">Glass (+12)</button>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="card">
+    <h2>Recycling History</h2>
+    <ul id="history"></ul>
+  </div>
+
+  <!-- REWARDS -->
+  <div class="card">
+    <h2>Rewards Shop 🎁</h2>
+    <button onclick="redeem(50, 'Sticker Badge')">50 pts - Sticker Badge</button>
+    <button onclick="redeem(100, 'Free Pencil')">100 pts - Free Pencil</button>
+    <button onclick="redeem(300, 'Certificate')">300 pts - Certificate</button>
+    <p id="rewardMessage"></p>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="card">
+    <h2>Leaderboard 🏆</h2>
+    <ol id="leaderboard"></ol>
+  </div>
+
+</div>
+
+<script>
+let currentUser = null;
+let totalPoints = 0;
+let history = [];
+
+// Load saved data
+function loadData() {
+  const savedUser = localStorage.getItem("currentUser");
+  if (savedUser) {
+    currentUser = savedUser;
+    const data = JSON.parse(localStorage.getItem("user_" + currentUser)) || { points: 0, history: [] };
+    totalPoints = data.points;
+    history = data.history;
+    showApp();
+  }
+}
+
+// Login
+function login() {
+  const name = document.getElementById("usernameInput").value.trim();
+  if (!name) {
+    alert("Please enter your name!");
+    return;
+  }
+  currentUser = name;
+  localStorage.setItem("currentUser", currentUser);
+
+  const data = JSON.parse(localStorage.getItem("user_" + currentUser));
+  if (data) {
+    totalPoints = data.points;
+    history = data.history;
+  } else {
+    totalPoints = 0;
+    history = [];
+  }
+  saveUserData();
+  showApp();
+}
+
+// Show app
+function showApp() {
+  document.getElementById("loginCard").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+  document.getElementById("usernameDisplay").textContent = currentUser;
+  updateUI();
+  updateLeaderboard();
+}
+
+// Save user data
+function saveUserData() {
+  localStorage.setItem("user_" + currentUser, JSON.stringify({
+    points: totalPoints,
+    history: history
+  }));
+}
+
+// Add item
+function addItem(itemName, points) {
+  totalPoints += points;
+  history.push(itemName + " = +" + points + " points");
+  saveUserData();
+  updateUI();
+  updateLeaderboard();
+  alert("Great job! You earned " + points + " points! 🎉");
+}
+
+// Redeem reward
+function redeem(cost, rewardName) {
+  const msg = document.getElementById("rewardMessage");
+  if (totalPoints
